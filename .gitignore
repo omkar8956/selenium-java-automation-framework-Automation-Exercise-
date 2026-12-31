@@ -13,7 +13,7 @@ target/
 # Reports
 test-output/
 ExtentReports/
-reports/
+/reports/
 
 # Logs
 *.log
