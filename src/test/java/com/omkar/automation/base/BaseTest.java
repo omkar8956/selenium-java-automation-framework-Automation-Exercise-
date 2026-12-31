@@ -3,6 +3,7 @@ package com.omkar.automation.base;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 
@@ -31,7 +32,20 @@ public class BaseTest {
         switch (browser) {
 
             case "chrome":
-                driver = new ChromeDriver();
+
+                ChromeOptions options = new ChromeOptions();
+
+                // Run Chrome headlessly in GitHub Actions
+                if ("true".equalsIgnoreCase(System.getenv("CI"))) {
+                    options.addArguments(
+                            "--headless=new",
+                            "--no-sandbox",
+                            "--disable-dev-shm-usage",
+                            "--window-size=1920,1080"
+                    );
+                }
+
+                driver = new ChromeDriver(options);
                 break;
 
             case "firefox":
