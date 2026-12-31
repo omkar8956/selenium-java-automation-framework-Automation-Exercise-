@@ -1,0 +1,26 @@
+
+# Maven
+target/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Java
+*.class
+
+# Reports
+test-output/
+ExtentReports/
+reports/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
