@@ -1,8 +1,13 @@
 
 package com.omkar.automation.pages;
 
+import java.time.Duration;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.omkar.automation.utils.ConfigReader;
 import com.omkar.automation.utils.WaitUtils;
@@ -12,32 +17,76 @@ public class HomePage {
     private WebDriver driver;
     private WaitUtils waitUtils;
 
-    // Constructor
     public HomePage(WebDriver driver) {
         this.driver = driver;
         this.waitUtils = new WaitUtils(driver);
     }
 
-    // Locators
-    private final By productsLink = By.xpath("//a[@href='/products']");
+    private final By productsLink =
+            By.xpath("//a[@href='/products']");
 
-    // Open homepage using configuration URL
     public void openHomePage() {
 
-        String homePageUrl = ConfigReader.getProperty("baseUrl");
+        String homePageUrl =
+                ConfigReader.getProperty("baseUrl");
 
         driver.get(homePageUrl);
     }
 
-    // Get page title
     public String getHomePageTitle() {
         return driver.getTitle();
     }
 
-   public void clickProductsLink() {
+    public void clickProductsLink() {
 
-    waitUtils.waitForElementToBeClickable(productsLink).click();
+        waitUtils
+                .waitForElementToBeClickable(productsLink)
+                .click();
 
-    waitUtils.waitForUrlContains("/products");
-}
+        WebDriverWait navigationWait =
+                new WebDriverWait(
+                        driver,
+                        Duration.ofSeconds(5)
+                );
+
+        try {
+
+            navigationWait.until(
+                    ExpectedConditions.or(
+                            ExpectedConditions.urlContains("/products"),
+                            ExpectedConditions.urlContains("#google_vignette")
+                    )
+            );
+
+        } catch (TimeoutException e) {
+
+            System.out.println(
+                    "Products navigation timed out. Current URL: "
+                    + driver.getCurrentUrl()
+            );
+        }
+
+        if (driver.getCurrentUrl().contains("#google_vignette")) {
+
+            System.out.println(
+                    "Google Vignette detected. Using direct Products URL."
+            );
+
+            String baseUrl =
+                    ConfigReader.getProperty("baseUrl");
+
+            String productsUrl =
+                    baseUrl.endsWith("/")
+                    ? baseUrl + "products"
+                    : baseUrl + "/products";
+
+            driver.get(productsUrl);
+        }
+
+        waitUtils.waitForUrlContains("/products");
+
+        System.out.println(
+                "Products page opened: " + driver.getCurrentUrl()
+        );
+    }
 }
