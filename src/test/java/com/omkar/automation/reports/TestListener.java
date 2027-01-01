@@ -24,11 +24,15 @@ public class TestListener implements ITestListener {
     @Override
     public void onTestStart(ITestResult result) {
 
+        createExtentTest(result);
+        extentTest.get().info("Test execution started");
+    }
+
+    private void createExtentTest(ITestResult result) {
+
         String testName = result.getMethod().getMethodName();
 
-        Object[] parameters = result.getParameters();
-
-        if (parameters.length > 0) {
+        if (result.getParameters().length > 0) {
             testName += " | Data-driven test case";
         }
 
@@ -37,17 +41,29 @@ public class TestListener implements ITestListener {
                 .createTest(testName);
 
         extentTest.set(test);
+    }
 
-        extentTest.get().info("Test execution started");
+    private ExtentTest getOrCreateExtentTest(ITestResult result) {
+
+        ExtentTest test = extentTest.get();
+
+        if (test == null) {
+            createExtentTest(result);
+            test = extentTest.get();
+        }
+
+        return test;
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
 
+        ExtentTest test = getOrCreateExtentTest(result);
+
         long duration = result.getEndMillis()
                 - result.getStartMillis();
 
-        extentTest.get().pass(
+        test.pass(
                 "Test passed successfully | Duration: "
                 + duration + " ms"
         );
@@ -58,14 +74,14 @@ public class TestListener implements ITestListener {
     @Override
     public void onTestFailure(ITestResult result) {
 
+        ExtentTest test = getOrCreateExtentTest(result);
+
         long duration = result.getEndMillis()
                 - result.getStartMillis();
 
-        extentTest.get().fail(result.getThrowable());
+        test.fail(result.getThrowable());
 
-        extentTest.get().info(
-                "Test failed | Duration: " + duration + " ms"
-        );
+        test.info("Test failed | Duration: " + duration + " ms");
 
         WebDriver driver = BaseTest.getDriver();
 
@@ -95,21 +111,25 @@ public class TestListener implements ITestListener {
                         screenshotPath
                 );
 
-                extentTest.get().addScreenCaptureFromPath(
+                test.addScreenCaptureFromPath(
                         screenshotPath.toString()
                 );
 
-                extentTest.get().info(
-                        "Failure screenshot captured"
-                );
+                test.info("Failure screenshot captured");
 
             } catch (Exception e) {
 
-                extentTest.get().warning(
+                test.warning(
                         "Screenshot capture failed: "
                         + e.getMessage()
                 );
             }
+
+        } else {
+
+            test.warning(
+                    "WebDriver unavailable. Screenshot not captured."
+            );
         }
 
         extentTest.remove();
@@ -118,7 +138,9 @@ public class TestListener implements ITestListener {
     @Override
     public void onTestSkipped(ITestResult result) {
 
-        extentTest.get().skip(
+        ExtentTest test = getOrCreateExtentTest(result);
+
+        test.skip(
                 "Test skipped: " + result.getName()
         );
 
@@ -126,9 +148,7 @@ public class TestListener implements ITestListener {
     }
 
     @Override
-    public void onFinish(
-            org.testng.ITestContext context
-    ) {
+    public void onFinish(org.testng.ITestContext context) {
 
         ExtentReportManager
                 .getReportInstance()
