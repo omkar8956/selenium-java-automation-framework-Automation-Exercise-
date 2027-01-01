@@ -6,6 +6,7 @@ import com.omkar.automation.pages.HomePage;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.omkar.automation.utils.ConfigReader;
 
 public class HomePageTest extends BaseTest {
 

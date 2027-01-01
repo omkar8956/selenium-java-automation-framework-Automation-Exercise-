@@ -24,3 +24,8 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+
+src/test/resources/config.properties
+
+# Excel test data (if it contains sensitive data)
+src/test/resources/testdata/

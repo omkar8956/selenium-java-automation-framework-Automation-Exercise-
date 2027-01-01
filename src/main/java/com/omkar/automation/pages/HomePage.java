@@ -34,8 +34,10 @@ public class HomePage {
         return driver.getTitle();
     }
 
-    // Click Products link
-    public void clickProductsLink() {
-        waitUtils.waitForElementToBeClickable(productsLink).click();
-    }
+   public void clickProductsLink() {
+
+    waitUtils.waitForElementToBeClickable(productsLink).click();
+
+    waitUtils.waitForUrlContains("/products");
+}
 }

@@ -1,0 +1,7 @@
+baseUrl=https://automationexercise.com/
+browser=chrome
+explicitWait=10
+
+# Test Account Credentials
+testEmail=your_email@example.com
+testPassword=your_password

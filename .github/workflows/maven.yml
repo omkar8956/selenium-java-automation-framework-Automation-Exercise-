@@ -4,13 +4,22 @@ name: Selenium Java Automation CI
 on:
   push:
     branches: [ "main" ]
+
   pull_request:
     branches: [ "main" ]
+
   workflow_dispatch:
 
 jobs:
   selenium-tests:
     runs-on: ubuntu-latest
+
+    env:
+      TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      BASE_URL: https://automationexercise.com/
+      BROWSER: chrome
+      EXPLICIT_WAIT: 15
 
     steps:
       - name: Checkout Repository

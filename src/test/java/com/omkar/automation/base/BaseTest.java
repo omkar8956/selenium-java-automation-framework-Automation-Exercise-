@@ -1,4 +1,3 @@
-
 package com.omkar.automation.base;
 
 import org.openqa.selenium.WebDriver;
@@ -16,28 +15,29 @@ public class BaseTest {
 
     protected WebDriver driver;
 
-    private static WebDriver currentDriver;
+    private static final ThreadLocal<WebDriver> driverThread =
+            new ThreadLocal<>();
 
     public static WebDriver getDriver() {
-        return currentDriver;
+        return driverThread.get();
     }
 
     @BeforeMethod
     public void setUp() {
 
-        String browser = ConfigReader
-                .getProperty("browser")
-                .toLowerCase();
+        String browser = System.getProperty(
+                "browser",
+                ConfigReader.getProperty("browser")
+        ).toLowerCase();
 
         switch (browser) {
 
             case "chrome":
 
-                ChromeOptions options = new ChromeOptions();
+                ChromeOptions chromeOptions = new ChromeOptions();
 
-                // Run Chrome headlessly in GitHub Actions
                 if ("true".equalsIgnoreCase(System.getenv("CI"))) {
-                    options.addArguments(
+                    chromeOptions.addArguments(
                             "--headless=new",
                             "--no-sandbox",
                             "--disable-dev-shm-usage",
@@ -45,7 +45,7 @@ public class BaseTest {
                     );
                 }
 
-                driver = new ChromeDriver(options);
+                driver = new ChromeDriver(chromeOptions);
                 break;
 
             case "firefox":
@@ -62,19 +62,26 @@ public class BaseTest {
                 );
         }
 
-        currentDriver = driver;
+        driverThread.set(driver);
 
         driver.manage().window().maximize();
 
-        System.out.println("Browser launched: " + browser);
+        System.out.println(
+                "Browser launched: " + browser +
+                " | Thread: " + Thread.currentThread().getId()
+        );
     }
 
     @AfterMethod
     public void tearDown() {
 
         if (driver != null) {
+
             driver.quit();
-            currentDriver = null;
+
+            driverThread.remove();
+
+            driver = null;
 
             System.out.println("Browser closed successfully!");
         }

@@ -40,4 +40,12 @@ public class WaitUtils {
                 ExpectedConditions.visibilityOfElementLocated(locator)
         );
     }
+
+    // Wait until URL contains expected text
+    public void waitForUrlContains(String expectedUrl) {
+
+        wait.until(
+                ExpectedConditions.urlContains(expectedUrl)
+        );
+    }
 }
