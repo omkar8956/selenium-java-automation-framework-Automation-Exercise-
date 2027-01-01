@@ -12,7 +12,7 @@ public class LoginPage {
     private WebDriver driver;
     private WaitUtils waitUtils;
 
-    // Login page locators
+    // Locators
     private final By loginEmail =
             By.cssSelector("input[data-qa='login-email']");
 
@@ -25,8 +25,9 @@ public class LoginPage {
     private final By loginHeading =
             By.xpath("//h2[text()='Login to your account']");
 
+    // Updated locator
     private final By loggedInAs =
-            By.xpath("//a[contains(text(),'Logged in as')]");
+            By.xpath("//a[contains(.,'Logged in as')]");
 
     private final By logoutLink =
             By.xpath("//a[@href='/logout']");
@@ -73,7 +74,7 @@ public class LoginPage {
                 .click();
     }
 
-    // Login method
+    // Login
     public void login(String email, String password) {
         enterEmail(email);
         enterPassword(password);
@@ -94,9 +95,10 @@ public class LoginPage {
                 .getText();
     }
 
-    // Get browser validation message for empty email
+    // Get email validation message
     public String getEmailValidationMessage() {
-        return driver.findElement(loginEmail)
+        return driver
+                .findElement(loginEmail)
                 .getAttribute("validationMessage");
     }
 
