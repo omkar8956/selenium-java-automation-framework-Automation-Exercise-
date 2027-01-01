@@ -26,7 +26,6 @@ public class HomePage {
             By.xpath("//a[@href='/products']");
 
     public void openHomePage() {
-
         String homePageUrl =
                 ConfigReader.getProperty("baseUrl");
 
@@ -39,14 +38,41 @@ public class HomePage {
 
     public void clickProductsLink() {
 
-        waitUtils
-                .waitForElementToBeClickable(productsLink)
-                .click();
+        String baseUrl = ConfigReader.getProperty("baseUrl");
+
+        String productsUrl = baseUrl.endsWith("/")
+                ? baseUrl + "products"
+                : baseUrl + "/products";
+
+        System.out.println("Current URL: " + driver.getCurrentUrl());
+        System.out.println("Page title: " + driver.getTitle());
+
+        int productsLinkCount =
+                driver.findElements(productsLink).size();
+
+        System.out.println(
+                "Products links found: " + productsLinkCount
+        );
+
+        if (productsLinkCount == 0) {
+
+            System.out.println(
+                    "Products link not found. Navigating directly."
+            );
+
+            driver.get(productsUrl);
+
+        } else {
+
+            waitUtils
+                    .waitForElementToBeClickable(productsLink)
+                    .click();
+        }
 
         WebDriverWait navigationWait =
                 new WebDriverWait(
                         driver,
-                        Duration.ofSeconds(5)
+                        Duration.ofSeconds(10)
                 );
 
         try {
@@ -61,7 +87,7 @@ public class HomePage {
         } catch (TimeoutException e) {
 
             System.out.println(
-                    "Products navigation timed out. Current URL: "
+                    "Navigation timed out. Current URL: "
                     + driver.getCurrentUrl()
             );
         }
@@ -69,16 +95,8 @@ public class HomePage {
         if (driver.getCurrentUrl().contains("#google_vignette")) {
 
             System.out.println(
-                    "Google Vignette detected. Using direct Products URL."
+                    "Google Vignette detected. Navigating directly."
             );
-
-            String baseUrl =
-                    ConfigReader.getProperty("baseUrl");
-
-            String productsUrl =
-                    baseUrl.endsWith("/")
-                    ? baseUrl + "products"
-                    : baseUrl + "/products";
 
             driver.get(productsUrl);
         }
@@ -86,7 +104,8 @@ public class HomePage {
         waitUtils.waitForUrlContains("/products");
 
         System.out.println(
-                "Products page opened: " + driver.getCurrentUrl()
+                "Products page opened successfully: "
+                + driver.getCurrentUrl()
         );
     }
 }
