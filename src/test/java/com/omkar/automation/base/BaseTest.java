@@ -1,3 +1,4 @@
+
 package com.omkar.automation.base;
 
 import org.openqa.selenium.WebDriver;
@@ -36,7 +37,14 @@ public class BaseTest {
 
                 ChromeOptions chromeOptions = new ChromeOptions();
 
+                chromeOptions.addArguments(
+                        "--disable-notifications",
+                        "--disable-popup-blocking",
+                        "--disable-infobars"
+                );
+
                 if ("true".equalsIgnoreCase(System.getenv("CI"))) {
+
                     chromeOptions.addArguments(
                             "--headless=new",
                             "--no-sandbox",
@@ -78,9 +86,7 @@ public class BaseTest {
         if (driver != null) {
 
             driver.quit();
-
             driverThread.remove();
-
             driver = null;
 
             System.out.println("Browser closed successfully!");
