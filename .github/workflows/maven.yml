@@ -32,8 +32,11 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Set Up Chrome
-        uses: browser-actions/setup-chrome@v1
+      - name: Install Google Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y google-chrome-stable
+          google-chrome --version
 
       - name: Run Selenium Test Suite
         run: mvn --batch-mode clean test
