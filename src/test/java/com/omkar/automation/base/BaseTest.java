@@ -57,14 +57,17 @@ public class BaseTest {
                 break;
 
             case "firefox":
+
                 driver = new FirefoxDriver();
                 break;
 
             case "edge":
+
                 driver = new EdgeDriver();
                 break;
 
             default:
+
                 throw new IllegalArgumentException(
                         "Unsupported browser: " + browser
                 );
@@ -74,9 +77,50 @@ public class BaseTest {
 
         driver.manage().window().maximize();
 
+        // CI Diagnostic
+        driver.get(ConfigReader.getProperty("baseUrl"));
+
         System.out.println(
-                "Browser launched: " + browser +
-                " | Thread: " + Thread.currentThread().getId()
+                "========== BROWSER DIAGNOSTICS =========="
+        );
+
+        System.out.println(
+                "CI Environment: " + System.getenv("CI")
+        );
+
+        System.out.println(
+                "Browser: " + browser
+        );
+
+        System.out.println(
+                "Current URL: " + driver.getCurrentUrl()
+        );
+
+        System.out.println(
+                "Page Title: " + driver.getTitle()
+        );
+
+        System.out.println(
+                "Page Source Length: " + driver.getPageSource().length()
+        );
+
+        System.out.println(
+                "Contains Automation Exercise: "
+                + driver.getPageSource().contains("Automation Exercise")
+        );
+
+        System.out.println(
+                "Contains Google Vignette: "
+                + driver.getCurrentUrl().contains("google_vignette")
+        );
+
+        System.out.println(
+                "========================================="
+        );
+
+        System.out.println(
+                "Browser launched: " + browser
+                + " | Thread: " + Thread.currentThread().getId()
         );
     }
 
@@ -86,10 +130,14 @@ public class BaseTest {
         if (driver != null) {
 
             driver.quit();
+
             driverThread.remove();
+
             driver = null;
 
-            System.out.println("Browser closed successfully!");
+            System.out.println(
+                    "Browser closed successfully!"
+            );
         }
     }
 }
